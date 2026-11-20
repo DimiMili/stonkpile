@@ -249,8 +249,20 @@ async function jpost<T>(url: string, body: unknown, revalidate: number): Promise
  *  This used to alias the other way, SPCX onto SPACEX, which is the name the two
  *  pre-IPO issuers minted under and which Pyth has never carried. The effect was
  *  that every SpaceX token showed no feed and the widest cross-issuer gap on the
- *  site sat there looking unverifiable when it was nothing of the sort. */
-const TICKER_ALIASES: Record<string, string> = { SPACEX: "SPCX" };
+ *  site sat there looking unverifiable when it was nothing of the sort.
+ *
+ *  Anthropic is the same story and it caught us the same way. It is a listed
+ *  company now, ticker ANT, and Pyth carries both Equity.US.ANT and the
+ *  always-on Equity.Index.ANT. Two issuers mint it as ANT and ANTx, which
+ *  resolve correctly on their own. The pre-IPO issuers minted it as ANTHROPIC,
+ *  a name no reference market has ever used, so that token alone was reported
+ *  as having no price to check against. Worse, the index was counting one
+ *  company as two: ANTHROPIC and ANT never met, so the cross-issuer price
+ *  comparison skipped the exact case it exists for.
+ *
+ *  The lesson both times: a pre-IPO issuer's chosen name outlives the company
+ *  being private, so check this list whenever one of them lists. */
+const TICKER_ALIASES: Record<string, string> = { SPACEX: "SPCX", ANTHROPIC: "ANT" };
 
 function underlying(symbol: string, issuer: Issuer): string {
   return TICKER_ALIASES[raw(symbol, issuer)] ?? raw(symbol, issuer);
